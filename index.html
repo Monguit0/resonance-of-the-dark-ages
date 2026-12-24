@@ -2618,7 +2618,7 @@ const golpeF=(n,z,cx,cy,j,d=1)=>{if(calm)j=0;z=Math.max(z,(234+j)/Math.min(cx,45
 const viento=(T,v,al)=>{const k=Math.max(1,VW/456),H=256*k,y=((T*v)%H+H)%H;g.save();g.globalAlpha=al;for(const q of[y-H,y])g.drawImage(IM.ran_viento,VW/2-228*k,q,456*k,H);g.restore()};
 /* la luna rota: sigue redonda, con el agujero del golpe, y cada pedazo flota apenas. Es la misma que tiene atrás la rana en la imagen.
    e: 0 recién rota, 1 abierta (unos pocos píxeles; los dos de arriba a la derecha, un poco más). hun: pedazo que se hunde cuando la rana lo pisa */
-const lunaP=(x,y,k,e,T,hun={})=>PED.forEach(([cx,cy],i)=>{const a=cx-125,b=cy-126,l=Math.hypot(a,b),v=(i===2?17:i===0?11:4.5)*e+Math.sin(T*1.3+i*2)*.8*e,u=hun[i]||0;g.save();g.translate(x+(a+a/l*(v+u))*k,y+(b+b/l*(v+u))*k);g.rotate(e*(i===2?.12:i===0?-.05:Math.sin(i*2.4)*.025));g.scale(k,k);g.drawImage(IM.ran_pedazos,i*256,0,256,256,-cx,-cy,256,256);g.restore()});
+const lunaP=(x,y,k,e,T,d,hun={})=>{g.save();g.translate(x,y);g.scale(d,1);PED.forEach(([cx,cy],i)=>{const a=cx-125,b=cy-126,l=Math.hypot(a,b),v=(i===2?17:i===0?11:4.5)*e+Math.sin(T*1.3+i*2)*.8*e,u=hun[i]||0;g.save();g.translate((a+a/l*(v+u))*k,(b+b/l*(v+u))*k);g.rotate(e*(i===2?.12:i===0?-.05:Math.sin(i*2.4)*.025));g.scale(k,k);g.drawImage(IM.ran_pedazos,i*256,0,256,256,-cx,-cy,256,256);g.restore()});g.restore()};
 const lluviaR=(x,y,q,n,T,g0=70,k=1,libre=0)=>{const e=1-(1-Math.min(1,q/.95))**2.4;for(let i=0;i<n;i++){const a=i*2.4,r=(20+e*(120+i%7*50))*k,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.8+q*q*g0;if(libre&&Math.hypot(X-x,(Y-y)*1.05)<158)continue;fxD('roca',i%16,X,Y,.35+i%5*.17,{r:a+T*(1.5+i%3)*(i%2?1:-1)})}};
 const guanteA=(x,y,k,T)=>{fxD('aura',T*18%2,x,y,.35+k*.5,{r:T*9,al:Math.min(1,k*2)})};
 /* la explosión: se saltea los cuadros de humo parejo, que tapaban todo */
@@ -2627,11 +2627,11 @@ const verdeR=p=>p.alt?(alt.ran_v??=azul(IM.ran_verde)):0; // la estela toma el c
 const LUN={};CD.ran2=(w,E)=>LUN[E.sc]?.(w,E,E.p,E.o,E.p.d0);
 /* sube como un cometa, atraviesa las nubes y rompe la luna; la rana sube saltando por los pedazos */
 LUN.viaje=(w,E,p,o,d)=>{const s=E.s,T=w.T,cx=VW/2,H=.84,R=.92,q=s-R,Q=.74,ly=s<H?-190+322*suave(s/H)**1.5:132,mx=cx+d*20;
- if(s>=H&&s<R){const k=clamp((.36-w.stop)/.36,0,1);golpeF('luna',1.42-.3*sale(k/.4,3)+k*.05,252,116,5*(1-k)+1);const Y=128+58*Q*1.3;solo(w,o,cx+rnd(-2,2),Y,Q*1.3,{an:'hit',f:2,rot:-30*d,d:-d,sil:k<.14?'#12061a':0});return}
+ if(s>=H&&s<R){const k=clamp((.36-w.stop)/.36,0,1);golpeF('luna',1.42-.3*sale(k/.4,3)+k*.05,252,116,5*(1-k)+1,d);const Y=128+58*Q*1.3;solo(w,o,cx+rnd(-2,2),Y,Q*1.3,{an:'hit',f:2,rot:-30*d,d:-d,sil:k<.14?'#12061a':0});return}
  cielo3(.1+.9*suave(s/(H+.1)),q>0?Math.min(.35,q):0);
  if(s<H){lunaD(mx,ly,1);const y=s<.16?VH+70-(s/.16)*110:216-70*suave((s-.16)/(H-.16)),x=mx+Math.sin(s*40)*2;nubes3(s,1,.8*(1-suave((s-.5)/.3)));viento(T,1500,.6);
   fxD('verde',T*20%8,x,y-6,1.05,{im:verdeR(p)});solo(w,o,x,y+50*Q,Q*1.05,{an:'tumbo',f:T*26%12,d:-d});return}
- const J=[.36,.5,.64,.8],pisa=n=>q>J[n]?Math.max(0,1-(q-J[n])*4)*7:0;lunaP(mx,132,LK,sale(q/.6,2.4),T,d>0?{7:0,6:pisa(1),4:pisa(2)}:{8:pisa(1),5:pisa(2)});exploD(q,mx,132,1.75+q*.5);if(q<.4)fxD('onda',0,mx,132,1+sale(q/.4,2)*2.6,{r:-.35*d,al:1-q/.4});lluviaR(mx,132,q,26,T);
+ const J=[.36,.5,.64,.8],pisa=n=>q>J[n]?Math.max(0,1-(q-J[n])*4)*7:0;lunaP(mx,132,LK,sale(q/.6,2.4),T,d,{6:pisa(1),4:pisa(2)});exploD(q,mx,132,1.75+q*.5);if(q<.4)fxD('onda',0,mx,132,1+sale(q/.4,2)*2.6,{r:-.35*d,al:1-q/.4});lluviaR(mx,132,q,26,T);
  const oy=132+Math.sin(q*3)*4;solo(w,o,mx+d*4,oy+52*Q,Q,{an:'tumbo',f:(q*7)%12,d:-d,sil:q<.05?'#fff':0});
  const P=[[mx-d*196,VH+80],[mx-d*92,196],[mx+d*96,142],[mx-d*70,34]];
  const pos=u=>{for(let i=0;i<3;i++)if(u<J[i+1]||i===2){const v=clamp((u-J[i])/(J[i+1]-J[i]),0,1);return[P[i][0]+(P[i+1][0]-P[i][0])*v,P[i][1]+(P[i+1][1]-P[i][1])*v-Math.sin(v*3.14)*34,i]}};
@@ -2640,13 +2640,13 @@ LUN.viaje=(w,E,p,o,d)=>{const s=E.s,T=w.T,cx=VW/2,H=.84,R=.92,q=s-R,Q=.74,ly=s<H
 const LK=1.16;
 /* la mirada, en primer plano: el dibujo de la versión original. Se abre, se acerca y le brillan los ojos */
 LUN.ojos=(w,E,p,o,d)=>{const v=E.u,im=p.alt?(alt.ran_o??=azul(IM.ran_ojos)):IM.ran_ojos,k=Math.max(.87,VW/584)*(1.02+.1*(1-sale(v/.3,3))+v*v*.2),op=sale(v/.22,3),j=v>.5?(v-.5)*4:0,jx=rnd(-j,j),jy=rnd(-j,j);velo('#04060f');g.save();g.beginPath();g.rect(-30,VH/2-(VH/2)*op,VW+60,VH*op);g.clip();fondo(im,k,jx,jy);const b=(v-.42)/.4;if(b>0&&b<1)for(const X of[-168,168])fxD('chispa',1,VW/2+X*k+jx,VH/2-12*k+jy,.08+.34*Math.sin(b*3.14),{r:b*.6});g.restore()};
-/* la única imagen fija: el derechazo listo, con la luna rota atrás */
-LUN.alto=(w,E,p,o,d)=>{const v=E.u,z=1.34-.3*sale(v/.28,3)+v*v*.12;const k=Math.max(1,VW/456)*z,j=calm?0:v>.75?(v-.75)*12:.3,x=v=>VW/2+(v-228)*Math.max(1,VW/456);g.drawImage(p.alt?IM.ran_alto_b:IM.ran_alto,x(215)-215*k+rnd(-j,j),VH/2+(110-128)*Math.max(1,VW/456)-110*k+rnd(-j,j),456*k,256*k);if(v<.08&&opt.des){g.globalAlpha=1-v/.08;velo('#fff3b0');g.globalAlpha=1}};
+/* la única imagen fija: el derechazo listo, con la luna rota atrás. Se espeja con la rana: el guante que carga es el que pega en `baja` */
+LUN.alto=(w,E,p,o,d)=>{const v=E.u,z=1.34-.3*sale(v/.28,3)+v*v*.12;const k=Math.max(1,VW/456)*z,j=calm?0:v>.75?(v-.75)*12:.3,x=v=>VW/2+(v-228)*Math.max(1,VW/456);g.save();if(d<0){g.translate(VW,0);g.scale(-1,1)}g.drawImage(p.alt?IM.ran_alto_b:IM.ran_alto,x(215)-215*k+rnd(-j,j),VH/2+(110-128)*Math.max(1,VW/456)-110*k+rnd(-j,j),456*k,256*k);g.restore();if(v<.08&&opt.des){g.globalAlpha=1-v/.08;velo('#fff3b0');g.globalAlpha=1}};
 /* el derechazo para abajo; la cámara cae con el rival */
 LUN.baja=(w,E,p,o,d)=>{const s=E.s,T=w.T,G=.12,B=.22,cx=VW/2,mx=cx+d*56,Q=.74,ly=132,f=suave((s-B-.08)/.5)**1.4,ay=ly+58*Q,cam=-f*330;
  if(s>=G&&s<B){const k=clamp((.36-w.stop)/.36,0,1),S=1.02,X=cx+d*14;golpeF('aire',1.36-.26*sale(k/.4,3)+k*.05,262,106,5*(1-k)+1,d);const Y=140+58*S,sil=k<.14?'#12061a':0;solo(w,o,X+d*42+rnd(-2,2),Y-2,S*1.06,{an:'hit',f:2,rot:20*d,d:-d,sil});if(!sil)fxD('chispa',0,X+d*6,124,.78+rnd(0,.07));solo(w,p,X-d*116*S-d*4,Y-6,S,{an:'partel',f:0,d,sil});return}
  cielo3(1-f*.95,.3);const q=s-B;if(q>.05)viento(-T,1700,.6*Math.min(1,(q-.05)*6));
- lunaP(cx+d*20,ly+cam,LK,1,T);lluviaR(cx+d*20,ly+cam,.95+s*.12,26,T,0,1,1);
+ lunaP(cx+d*20,ly+cam,LK,1,T,d);lluviaR(cx+d*20,ly+cam,.95+s*.12,26,T,0,1,1);
  if(s<G){const k=clamp(s/G,0,1),x=mx-d*(125+14*k)*Q,y=ly+58*Q-14*(1-k);solo(w,o,mx+Math.sin(T*2)*2,ly+46*Q,Q,{an:'tumbo',f:(T*4)%12,d:-d});solo(w,p,x,y,Q,{an:'mira',f:T*16%5,d});guanteA(x-d*66*Q,y-157*Q,k,T);return}
  const sal=clamp(q/.12,0,1),yo=q<.5?ly+sal**1.3*46+clamp((q-.42)/.12,0,1)**2*200:VH+200;if(q<.16)fxD('chispa',2+q*19,mx,ly,1.7);fxD('fuego',T*20%8,mx+d*10,yo+8,1.15,{sy:.35+.65*sal});solo(w,o,mx+d*10,yo+46*Q,Q,{an:'tumbo',f:T*26%12,d:-d});solo(w,p,mx-d*116*Q,ay+cam*1.15,Q,{an:'partel',f:T*14%2,d});};
 /* remate contra el piso */
