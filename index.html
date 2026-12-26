@@ -2269,7 +2269,7 @@ G.pg=0;const pasa=d=>{G.pg=(G.pg+d+HOJAS.length)%HOJAS.length;Snd.play('menu')},
 const update=dt=>{G.t+=dt;G.fade=Math.max(0,G.fade-dt*4);poll();for(const d of Object.values(dev))if(d.id[0]==='p'&&d.on&&Object.keys(d.now).some(k=>hit(d,k)))G.lastPad=d.id;
  if(G.scr==='pelea'&&revisarMandos()){G.listos=[false,false];return}
  if(G.scr==='elegir'&&!G.two&&!G.go){const d=any('ok');if(d)G.pl[0].dev=d.id}
- for(const t of tap.splice(0)){const h=hot.find(h=>t.x>=h.x&&t.x<h.x+h.w&&t.y>=h.y&&t.y<h.y+h.h);if(h){G.who=t.t?'t':G.who&&G.who!=='t'?G.who:'k1';h.f();return}}
+ for(const t of tap.splice(0)){const h=hot.find(h=>t.x>=h.x&&t.x<h.x+h.w&&t.y>=h.y&&t.y<h.y+h.h);if(h){G.who=t.t?'t':G.who&&G.who!=='t'?G.who:'k1';h.f(t);return}}
  const w=G.w;
  if(G.scr==='pelea'){
   if(G.pau==='mando'){list(MANDO(),()=>{G.sel=1});return}
@@ -3905,7 +3905,7 @@ const moves=()=>{shade(.9);const c=HOJAS[G.pg],I=INFO[c];tx('Move List',BW/2,24,
  const A=TM?['Special alone, forward or down gives three different moves']:glyph()?['X Strike · Y Heavy · A Jump · B Special','LB Grab · LT Block · RB or RT Super']:['Keyboard A:  J Strike · K Heavy · L Special · O Grab · U Block · I Super','Keyboard B:  same order on  , . / N M Shift  or  1 2 3 6 4 5'];A.forEach((l,k)=>tx(l,BW/2,(A[1]?225:229)+k*11,12,'#d8cfe6'));
  const sale=()=>{Snd.play('no');if(G.scr==='pelea'){G.pau='menu';G.sel=en(PAU(),'Move List')}else{go(G.back);G.sel=en(START(),'Move List')}};hot.push({x:0,y:0,w:BW/2-60,h:180,f:()=>pasa(-1)},{x:BW/2+60,y:0,w:BW/2-60,h:180,f:()=>pasa(1)},{x:0,y:180,w:BW,h:VH-180,f:sale});foot(TM?'Tap the sides to change, the bottom to go back':(glyph()?'B':'K or Escape')+' to go back, ← → for another fighter')};
 const opts=()=>{shade(.86);letrero('Settings',BW/2,42,35);const L=[...OPTS.map(o=>[o[0],o]),['Back']];L.forEach(([s,o],i)=>{const y=66+i*24,on=G.sel===i;if(on)poly('#c3182b',[84,y-17],[378,y-17],[372,y+6],[78,y+6]);tx(s,96,y,20,on?'#fff':'#d8cfe6','left');if(o){if(o[3])tx(o[3][opt[o[1]]],362,y,18,on?'#ffd76a':'#fff','right');else for(let j=0;j<o[2];j++){const x=362-14*(o[2]-j);g.fillStyle='#100d20';g.fillRect(x,y-11,13,12);g.fillStyle=j<opt[o[1]]?(on?'#ffda6f':'#9be8d4'):'#473b59';g.fillRect(x+1,y-10,11,10)}}
-  hot.push({x:78,y:y-17,w:300,h:23,f:()=>{G.sel=i;if(o)ajustar(o,(opt[o[1]]+1)%(o[2]+1));else{Snd.play('no');if(G.scr==='pelea'){G.pau='menu';G.sel=en(PAU(),'Settings')}else{go(G.back);G.sel=en(START(),'Settings')}}}})});foot(TM?'Tap an option to change it':'← → to change')};
+  hot.push({x:78,y:y-17,w:300,h:23,f:t=>{G.sel=i;if(o){const n=o[2],v=opt[o[1]],x=362-14*n;let q=(v+1)%(n+1);if(!o[3]&&t.x>=x-10){q=clamp(Math.floor((t.x-x)/14)+1,0,n);if(q===v)q--}ajustar(o,q)}else{Snd.play('no');if(G.scr==='pelea'){G.pau='menu';G.sel=en(PAU(),'Settings')}else{go(G.back);G.sel=en(START(),'Settings')}}}})});foot(TM?'Tap an option to change it':'← → to change')};
 const CY=c=>c==='cie'||c==='buf'?-3:16,CT=c=>c==='cie'||c==='buf'?211:192; // las astas de la cazadora llegan al borde de su dibujo: se pega arriba para que no se vea el corte
 const drawSel=dt=>{const [a,b]=G.pl,ya=G.go?DUELO-G.go:0;
  // El mismo impulso en el fondo y la cara: 0,09 por paso a 60 Hz.
@@ -3922,9 +3922,12 @@ const drawSel=dt=>{const [a,b]=G.pl,ya=G.go?DUELO-G.go:0;
   letrero(I.n,x0,219,35,I.c,al,9,170);tx(I.lema,lx(TM?32:18),231,13,'#fff',al);
   const who=r?'Player 1':G.two?'Player 2':G.prac?'Dummy':'CPU, '+OPTS[5][3][opt.cpu].toLowerCase();tx(who,lx(ORDEN.length>7?6:12),20,ORDEN.length>7?12:ORDEN.length>6?16:18,'#fff',al);
   if(G.two&&p.dev)tx(dev[p.dev]?.n||'',lx(12),32,13,'#c9c2da',al);
-  if(p.ok)slam('Ready!',lx(76),171,34,'#ffd76a',p.zt=(p.zt||0)+dt);else{p.zt=0;if(act[i]){const t=calm?0:Math.sin(G.t*6)*2;navArrow(-1,lx(r?12:134)-t,170,22,'#ffd76a');navArrow(1,lx(r?134:12)+t,170,22,'#ffd76a')}
+  if(p.ok)slam('Ready!',lx(76),171,34,'#ffd76a',p.zt=(p.zt||0)+dt);else{p.zt=0;if(act[i]){const t=calm?0:Math.sin(G.t*6)*2;navArrow(-1,lx(r?12:134)-t,170,TM?32:22,'#ffd76a');navArrow(1,lx(r?134:12)+t,170,TM?32:22,'#ffd76a')}
   else if(G.two&&G.t*2%2<1.4)tx('Press a button',lx(92),104,20,'#fff'),tx('to join',lx(92),122,20,'#fff')}
-  hot.push({x:r?0:BW/2,y:44,w:BW/2,h:116,f:()=>{if(p.ok||!act[i]||(G.two&&TM&&p.dev!=='t'))return;Snd.init();otro(p,1)}},{x:r?0:BW/2,y:160,w:BW/2,h:80,f:()=>{if(TM||!act[i]||p.ok)return;p.ok=1;p.z=1;Snd.init();Snd.play('si');if(a.ok&&b.ok)aCancha()}})});
+  // Al tocar o hacer clic: a la izquierda de la figura va el anterior y a la derecha el siguiente, igual que las flechas dibujadas.
+  const mover=t=>{if(p.ok||!act[i]||(G.two&&TM&&p.dev!=='t'))return;Snd.init();otro(p,t.x<lx(73)?-1:1)};
+  for(const x of[12,134])hot.push({x:lx(x)-18,y:148,w:36,h:42,f:mover});
+  hot.push({x:r?-OX:BW/2,y:46,w:BW/2+OX,h:TM?150:114,f:mover},{x:r?0:BW/2,y:160,w:BW/2,h:80,f:()=>{if(TM||!act[i]||p.ok)return;p.ok=1;p.z=1;Snd.init();Snd.play('si');if(a.ok&&b.ok)aCancha()}})});
  if(TM){const p=G.two?G.pl.find(p=>p.dev==='t'):a.ok?b:a;if(p&&!p.ok){poly('#c3182b',[BW/2-46,192],[BW/2+58,192],[BW/2+46,220],[BW/2-58,220]);tx('Select',BW/2,213,26);hot.unshift({x:BW/2-62,y:186,w:124,h:40,f:()=>{p.ok=1;p.z=1;Snd.play('si');Snd.play(INFO[p.c].va);if(a.ok&&b.ok)aCancha()}})}}
  // casilleros: marco de hierro, escenario propio y quién está parado encima
  ORDEN.forEach((c,k)=>{const A=a.c===c,B=b.c===c&&(!G.two||b.dev),on=A||B,ps=Math.min(40,292/ORDEN.length),x=Math.round(BW/2-ORDEN.length*ps/2+k*ps+ps/2-16),y=on?6:8,[u,v,w,h]=INFO[c].face,[es,,ex,ey]=ESC[c],T=calm?1:.75+.25*Math.sin(G.t*6);
@@ -3932,9 +3935,10 @@ const drawSel=dt=>{const [a,b]=G.pl,ya=G.go?DUELO-G.go:0;
   if(on){g.globalAlpha=T;if(A){g.fillStyle='#ffd76a';g.fillRect(x-2,y-2,B?18:36,32)}if(B){g.fillStyle='#ff5a4a';g.fillRect(A?x+16:x-2,y-2,A?18:36,32)}g.globalAlpha=1}
   g.fillStyle='#0d0a1c';g.fillRect(x-1,y-1,34,30);g.drawImage(IM[es],ex,ey,32,28,x,y,32,28);g.drawImage(face(c,false),u,v,w,h*.95,x,y+(on&&!calm&&Math.sin(G.t*4)>0?1:0),32,28);
   if(!on){g.fillStyle='rgba(13,8,28,.5)';g.fillRect(x,y,32,28)}
+  hot.push({x:x+16-ps/2,y:0,w:ps,h:46,f:()=>{const p=G.two?G.pl.find(p=>p.dev==='t'):a.ok?b:a;if(!p||p.ok||p.c===c)return;Snd.init();p.c=c;p.z=1;Snd.play('menu')}}); // tocar una cara la elige directo
   if(!ya&&A)tx(G.two?'P1':'You',B?x+6:x+16,y+41,12,'#ffd76a');if(!ya&&B)tx(G.two?'P2':G.prac?'Dummy':'CPU',A?x+29:x+16,y+41,12,'#ff8a7a')});
  slam('VS',BW/2,ya?112:90,ya?84:45,'#fff',ya||9);
- if(!ya&&!G.ec)foot(TM?(!G.two&&a.ok?'Now pick your rival. ':'')+(G.two&&!b.dev?'Player 2 joins with a gamepad':'Tap the face to change'):G.two?(b.dev?(glyph()?'A to select, B to go back':'Strike to select, Heavy to go back'):'Each player joins with a gamepad, keyboard A or keyboard B'):a.ok?(G.prac?'Now pick the dummy':'Now pick your rival'):glyph()?'A to select, B to go back':'J or Enter to select, K to go back');
+ if(!ya&&!G.ec)foot(TM?(!G.two&&a.ok?'Now pick your rival. ':'')+(G.two&&!b.dev?'Player 2 joins with a gamepad':'Tap a face above, or the arrows'):G.two?(b.dev?(glyph()?'A to select, B to go back':'Strike to select, Heavy to go back'):'Each player joins with a gamepad, keyboard A or keyboard B'):a.ok?(G.prac?'Now pick the dummy':'Now pick your rival'):glyph()?'A to select, B to go back':'J or Enter to select, K to go back');
  if(G.ec)drawCancha(dt);
  if(ya&&ya<.2&&opt.des&&!calm){g.fillStyle=`rgba(255,248,220,${.55*(1-ya/.2)})`;g.fillRect(-OX,0,VW,VH)}};
 /* elegir la cancha: la grande arriba, todas abajo en una fila. Tocar una la elige; tocar la elegida, o la grande, confirma */
