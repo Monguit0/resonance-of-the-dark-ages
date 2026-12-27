@@ -1884,17 +1884,20 @@ class World{
   if(k>=.72){p.len=null;p.mv=null;p.inv=0;p.d=o.x>=p.x?1:-1;p.st='jump';p.sg=1;p.plan=null;p.dj=1;p.pz2=0;p.reb=0;p.la=1;p.vy=30;p.vx=(q.x1-q.x0)*.5}}
  /* Saltar por encima del rival, como en los clásicos: en el aire el cuerpo que choca empieza más arriba que los pies (`CUERPO.pies`), así que pasa si le supera la cabeza.
     `plan` es dónde va a caer. Si es del otro lado: mientras sube pegado al rival no se mete adentro, sube al costado; cuando lo pasa, recupera lo que perdió y cae despegado.
-    Contra la esquina no pasa, porque atrás no hay lugar. Si el golpe aéreo ya entró, se queda del lado en que pegó */
+    Contra la esquina también pasa: el que salta queda en la esquina y el otro sale hacia el centro. Si el golpe aéreo ya entró, se queda del lado en que pegó */
  salta(p,o){if(p.y>=0||!p.vx||o.y<0||!(p.st==='jump'||p.st==='jatk'&&!p.con)||p.mv&&(p.mv.roca||p.mv.pica||p.mv.pis||p.mv.rem))return false;
   const G=p.sg||1,h=p.an==='hover',s=Math.sign(p.vx),alto=-p.y+(p.vy<0?p.vy*p.vy/2000/G:0),v=Math.max(0,p.vy),g=1220*G,t=h?-p.y/70/G:(p.vy<0?-p.vy/1000/G:0)+(-v+Math.sqrt(v*v+2*g*alto))/g;
   if(h)p.plan=null;if(!p.plan||p.plan.s!==s)p.plan={s,x:p.x+p.vx*t,v:Math.abs(p.vx)};
-  const m=p.I.pr+o.I.pr,cae=clamp(p.plan.x,this.L,this.R);if((cae-o.x)*s<1)return false;p.sob=1;if(h)return true;
+  const m=p.I.pr+o.I.pr,cae=p.plan.x;if((cae-o.x)*s<1)return false;p.sob=1;if(h)return true;
   const pega=m*.85,falta=(o.x-p.x)*s;if(p.vy<0&&falta>0&&falta<pega&&-p.y<this.techo(o))p.x=o.x-s*pega;
-  const X=clamp(Math.max(cae*s,(o.x+s*m*.95)*s)*s,this.L,this.R);if(t>.04)p.vx=s*clamp((X-p.x)*s/t,p.plan.v*.8,p.plan.v*1.7);return true}
+  const X=clamp(Math.max(cae*s,(o.x+s*m*.95)*s)*s,this.L,this.R);if(t>.04)p.vx=s*clamp((X-p.x)*s/t,X===cae?p.plan.v*.8:0,p.plan.v*1.7);
+  const lugar=m-(X-o.x)*s;if(p.vy>0&&lugar>0)o.x=clamp(o.x-s*Math.min(lugar,SEPARA),this.L,this.R); // contra la pared no hay lugar para caer: mientras baja, el de abajo se corre hacia adentro
+  return true}
  aguanta(p){const M=p.mv;return p.st==='jatk'&&M===p.M.air&&!p.con&&p.y<0&&p.f===M.h[0].f.at(-1)&&(p.agu=(p.agu||0)+1)<=SALTO.pose*60}
  /* altura a la que los pies del que salta ya libran al que está parado abajo */
  techo(o){return Math.max(20,o.I.ht*(o.st==='crouch'||o.an==='cblock'?.5:.8)-CUERPO.pies)}
- push(){const [a,b]=this.p;if(a.hid||b.hid||a.cru||b.cru||a.mv&&a.mv.atra&&a.f>1||b.mv&&b.mv.atra&&b.f>1||['air','down','held','thr'].includes(a.st)||['air','down','held','thr'].includes(b.st))return;const dx=b.x-a.x,m=a.I.pr+b.I.pr;if(this.salta(a,b)||this.salta(b,a))return;if(Math.abs(dx)>=m)a.sob=b.sob=0;const libre=a.y<0&&b.y===0?-a.y>=this.techo(b):b.y<0&&a.y===0?-b.y>=this.techo(a):Math.abs(a.y-b.y)>=72;if(Math.abs(dx)<m&&!libre){const s=(dx||(a.d))>=0?1:-1,q=Math.min((m-Math.abs(dx))/2,a.sob||b.sob?SEPARA:99);a.x-=s*q;b.x+=s*q;for(const [p,r] of[[a,b],[b,a]]){if(p.x<this.L){r.x+=this.L-p.x;p.x=this.L}if(p.x>this.R){r.x-=p.x-this.R;p.x=this.R}}}}
+ push(){const [a,b]=this.p;if(a.hid||b.hid||a.cru||b.cru||a.mv&&a.mv.atra&&a.f>1||b.mv&&b.mv.atra&&b.f>1||['air','down','held','thr'].includes(a.st)||['air','down','held','thr'].includes(b.st))return;const dx=b.x-a.x,m=a.I.pr+b.I.pr;if(this.salta(a,b)||this.salta(b,a))return;if(Math.abs(dx)>=m)a.sob=b.sob=0;const libre=a.y<0&&b.y===0?-a.y>=this.techo(b):b.y<0&&a.y===0?-b.y>=this.techo(a):Math.abs(a.y-b.y)>=72;if(Math.abs(dx)<m&&!libre){const s=(dx||(a.d))>=0?1:-1,aire=a.y<0||b.y<0;if(aire)a.sob=1;const q=Math.min((m-Math.abs(dx))/2,a.sob||b.sob?SEPARA/(this.pared(a)||this.pared(b)?2:1):99);a.x-=s*q;b.x+=s*q;for(const [p,r] of[[a,b],[b,a]]){if(p.x<this.L){r.x+=this.L-p.x;p.x=this.L}if(p.x>this.R){r.x-=p.x-this.R;p.x=this.R}}}}
+ pared(p){return p.x<=this.L+1||p.x>=this.R-1}
  hurt(p,otg){if(otg&&p.st==='down'&&p.hp>0)return[p.x-34,p.x+34,0,38];if(p.inv>0||['down','up','pose','held','thr'].includes(p.st))return null;const low=p.st==='crouch'||p.an==='cblock'||(p.mv&&p.mv.low);const q=p.I.ad&&p.I.ad[p.an],ex=q&&p.f>=q[0]?q[1]:p.I.rw;return[p.x-(p.d<0?ex:p.I.rw),p.x+(p.d>0?ex:p.I.rw),-p.y+(p.an==='rueda'?46:p.y<0?8:0),-p.y+(low?p.I.ht*(p.I.agc||.66):p.I.ht)]}
  ov(a,b){return a[0]<b[1]&&a[1]>b[0]&&a[2]<b[3]&&a[3]>b[2]}
  // Consultar una caja activa antes de resolver los cruces. No consume el golpe ni dispara efectos.
@@ -5435,10 +5438,7 @@ const HUD=(w,dt)=>{const cine=w.sf||w.ph==='win'||w.ph==='ko'&&w.koT>.12||(w.ep&
   if(!f){g.globalAlpha=.42;g.drawImage(IM.barra_n,0,0,23,26,x,y,23,26);g.globalAlpha=1}
   g.restore();
   const m=r?x+86:VW-x-86;
-  if(f){
-   tx('Super',m-36,y+19,16,'#fff7dc');
-   letrero('Ready',m+23,y+23,17,ORO_HUD)
-  }else if(!TM)tx('Super',r?x+32:VW-x-32,y+4,12,'#c9c2da',r?'left':'right')});
+  if(f)letrero('Ready',m,y+23,17,ORO_HUD)});
  g.restore();
  if(!w.sf&&!(w.ph==='ko'&&w.koT>.1)&&!(w.ep&&w.ep.t<w.ep.hud))w.p.forEach((p,i)=>{
   const primero=w.txt.find(q=>q.autor===i&&q.s==='First Strike!'),combo=p.cv?.n>1,
